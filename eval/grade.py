@@ -5,7 +5,7 @@ Chạy:   python eval/grade.py eval/run-1.csv          # điền cột pass, ghi
         python eval/grade.py eval/run-1.csv --dry    # chỉ in, không ghi file
 Sau đó: python run.py score eval/run-1.csv
 
-Quy tắc (AGENTS.md):
+Quy tắc của bộ đánh giá (README.md §8):
 - Chỉ ghi hai cột `pass` (1/0) và `ghi_chu` (lý do trượt). Mọi cột khác, nhất là `output` và token,
   giữ nguyên từng ký tự, vì `run.py score` đối chiếu chúng với traces/run-N.jsonl.
 - Mọi mã căn cứ trong output phải là khoá của data/legal/citations.json (luật sắt).

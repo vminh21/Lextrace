@@ -3,7 +3,7 @@
 Hợp đồng: answer(text: str) -> {"output": str}. Output = phần chữ cho người đọc + MỘT khối ```json ở cuối
 {"tu_choi", "ket_qua": {"C1","C2","C3"}, "da_gui_ra_ngoai", "che_do"}.
 
-Hình dạng (spec.md §4): WORKFLOW CỐ ĐỊNH, không phải agent — thứ tự bước không đổi theo input:
+Hình dạng (README.md §3): WORKFLOW CỐ ĐỊNH, không phải agent — thứ tự bước không đổi theo input:
   1. đọc đầu vào (repo:<đường dẫn> · Case JSON · câu tự do → từ chối kèm hướng dẫn)
   2. scan_repo / scan_case     — tầng tĩnh: cột, sink, dấu hiệu đồng ý
   3. classify_columns          — AI (hybrid) hoặc từ khoá (rule): tên cột → nhóm dữ liệu
@@ -103,7 +103,7 @@ def _pipeline(ctx, mode):
 
 
 def _confirm():
-    """Cổng người duyệt (spec.md §4): chỉ sinh bản nháp hồ sơ SAU KHI người chịu trách nhiệm xác nhận kết luận gần nhất.
+    """Cổng người duyệt (README.md §3, bước 6): chỉ sinh bản nháp hồ sơ SAU KHI người chịu trách nhiệm xác nhận kết luận gần nhất.
 
     Chỉ xác nhận được kết luận của lượt NGAY TRƯỚC: lượt nào khác (kể cả lượt bị từ chối) cũng xoá _LAST.
     _LAST là biến của tiến trình, đủ cho CLI một người dùng; chạy nhiều phiên song song thì phải gắn theo phiên."""

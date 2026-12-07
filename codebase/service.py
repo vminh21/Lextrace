@@ -1,7 +1,7 @@
 """Lớp dịch vụ cho bản demo web (docs/api.md). Không phụ thuộc HTTP — server.py chỉ chuyển request vào đây.
 
-Luồng hai bước (spec.md §4, §9): scan() chỉ quét tĩnh và trả ĐÚNG những gì sẽ gửi ra model; người dùng bấm gửi
-thì analyze() mới gọi model. business() sửa loại hình / số chủ thể và chỉ chạy lại rule engine (spec.md §6),
+Luồng hai bước (docs/api.md §1): scan() chỉ quét tĩnh và trả ĐÚNG những gì sẽ gửi ra model; người dùng bấm gửi
+thì analyze() mới gọi model. business() sửa loại hình / số chủ thể và chỉ chạy lại rule engine,
 confirm() sinh bản nháp hồ sơ từ kết luận mới nhất. answer() ở agent.py không đổi; các bước ở đây gọi cùng các
 công cụ trong tools.py theo cùng thứ tự với agent._pipeline.
 """

@@ -108,7 +108,7 @@ class TestFlow(ServerTest):
         self.assertEqual(body["thong_ke"]["so_loi_goi_ra_ngoai"], 1)
 
     def test_preview_is_exactly_what_is_sent(self):
-        """Màn 'sẽ gửi gì ra ngoài' phải khớp đúng prompt thật gửi cho model (spec.md §4, §9)."""
+        """Màn 'sẽ gửi gì ra ngoài' phải khớp đúng prompt thật gửi cho model (docs/api.md §1)."""
         body = self.scan_case()
         prev = body["se_gui_ra_ngoai"]
         self.assertNotIn("sk-proj-abcdef", json.dumps(prev))
@@ -339,7 +339,7 @@ class TestStaticAndEntry(ServerTest):
 
 
 class TestSameResultAsCli(ServerTest):
-    """spec.md §4: web và dòng lệnh cho cùng kết luận trên cùng đầu vào."""
+    """README.md §9: web và dòng lệnh cho cùng kết luận trên cùng đầu vào."""
 
     def test_web_findings_equal_answer_json(self):
         import re

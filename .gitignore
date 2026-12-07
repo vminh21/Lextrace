@@ -31,7 +31,6 @@ traces/simulate-mock.jsonl
 traces/simulate-error.jsonl
 traces/simulate-stopped.jsonl
 # Export khảo sát còn tên / email / SĐT: chỉ commit bản đã ẩn danh
-evidence/**/raw-*
 # Nguyên file data BTC cấp (data/preclass, data/training-ops… của repo đề): để ở đây, không commit
 data-btc
 data-btc/
@@ -43,8 +42,6 @@ docs/superpowers/
 # Repo công khai tải về để dựng case data_that (code của người khác): không commit
 data/corpus/
 
-# Khảo sát: bản xuất gốc có email người trả lời, không commit (bản ẩn danh: evidence/survey/results.csv)
-evidence/survey/result.csv
 
 # Ablation chạy thử (--limit), không phải số báo cáo
 eval/ablation-*-thu.*

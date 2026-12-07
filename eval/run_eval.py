@@ -310,84 +310,6 @@ def check_metric_spec():
     return warn
 
 
-TEAMS = os.path.join(ROOT, "TEAMS.md")
-TEAMS_HEADER = ["STT", "Họ và tên", "Mã học viên", "Vai trò", "Phần việc chính"]
-TEAMS_FIELDS = ["Tên nhóm", "Lớp", "Track", "Link repo"]
-
-
-def check_teams():
-    """Kiểm TEAMS.md đúng format để BTC quét ghép điểm. → danh sách cảnh báo."""
-    print("Kiểm TEAMS.md")
-    if not os.path.exists(TEAMS):
-        return ["Chưa có TEAMS.md ở thư mục gốc repo (chép từ starter-repo, điền đúng mẫu)."]
-    # NFC: chữ có dấu chép từ một số trình soạn / macOS có thể ở dạng tổ hợp (NFD), nhìn giống hệt nhưng so chuỗi sai
-    text = unicodedata.normalize("NFC", read_text(TEAMS))
-    warn = []
-    fields = {}
-    for line in text.splitlines():
-        m = re.match(r"\s*-\s*([^:]+?)\s*:\s*(.*)$", line)
-        if m and m.group(1).strip() in TEAMS_FIELDS:
-            fields[m.group(1).strip()] = m.group(2).strip()
-    for f in TEAMS_FIELDS:
-        v = fields.get(f)
-        if v is None:
-            warn.append("TEAMS.md thiếu dòng \"- %s: …\" (giữ nguyên các dòng của mẫu)." % f)
-        elif not v or "____" in v:
-            warn.append("TEAMS.md: dòng \"%s\" chưa điền." % f)
-    if fields.get("Lớp") and "____" not in fields["Lớp"] and fields["Lớp"] not in ("L3A", "L3B"):
-        warn.append("TEAMS.md: Lớp ghi đúng L3A hoặc L3B (đang ghi %r)." % fields["Lớp"])
-    if fields.get("Track") and "____" not in fields["Track"] and fields["Track"] not in ("A", "B", "C", "D", "E", "F"):
-        warn.append("TEAMS.md: Track ghi một chữ A, B, C, D, E hoặc F (đang ghi %r)." % fields["Track"])
-    # Gom các bảng markdown; dùng bảng có tiêu đề đúng mẫu (nhóm có thể thêm bảng khác trên / dưới).
-    tables, cur = [], None
-    for line in text.splitlines():
-        if not line.strip().startswith("|"):
-            cur = None
-            continue
-        # tách ô theo "|" nhưng giữ "\|" (dấu | trong nội dung ô)
-        cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
-        if cur is None:
-            cur = {"header": cells, "rows": []}
-            tables.append(cur)
-        elif not all(set(c) <= set("-: ") for c in cells):
-            cur["rows"].append(cells)
-    table = next((t for t in tables if t["header"] == TEAMS_HEADER), tables[0] if tables else None)
-    header, rows = (table["header"], table["rows"]) if table else (None, [])
-    if header != TEAMS_HEADER:
-        warn.append("TEAMS.md: tiêu đề bảng phải đúng là | %s | (đang là | %s |)."
-                    % (" | ".join(TEAMS_HEADER), " | ".join(header or [])))
-        return warn
-    print("  %d thành viên" % len(rows))
-    if not 3 <= len(rows) <= 5:
-        warn.append("TEAMS.md: nhóm 3–5 người, bảng đang có %d dòng." % len(rows))
-    ids, leaders = [], 0
-    for k, r in enumerate(rows, start=1):
-        if len(r) != len(TEAMS_HEADER):
-            warn.append("TEAMS.md dòng %d: cần đúng %d cột." % (k, len(TEAMS_HEADER)))
-            continue
-        _, name, sid, role, _ = r
-        if not name or "____" in name:
-            warn.append("TEAMS.md dòng %d: chưa điền Họ và tên." % k)
-        if not sid or "____" in sid:
-            warn.append("TEAMS.md dòng %d: chưa điền Mã học viên." % k)
-        elif re.search(r"\s", sid):
-            warn.append("TEAMS.md dòng %d: Mã học viên không được có khoảng trắng." % k)
-        else:
-            ids.append(sid)
-        if role not in ("Đội trưởng", "Thành viên"):
-            warn.append("TEAMS.md dòng %d: Vai trò ghi đúng chữ \"Đội trưởng\" hoặc \"Thành viên\"." % k)
-        if role == "Đội trưởng":
-            leaders += 1
-            if k != 1:
-                warn.append("TEAMS.md: Đội trưởng phải ở dòng 1.")
-    if leaders != 1:
-        warn.append("TEAMS.md: cần đúng 1 Đội trưởng (đang có %d)." % leaders)
-    dup = sorted({i for i in ids if ids.count(i) > 1})
-    if dup:
-        warn.append("TEAMS.md: Mã học viên bị trùng: %s." % ", ".join(dup))
-    return warn
-
-
 def check():
     fields, rows, delim = read_csv(BENCH)
     print("Kiểm eval/benchmark.csv")
@@ -447,7 +369,6 @@ def check():
     if sample_ids(rows):
         warn.append("Còn dòng mẫu \"(ví dụ)\": %s — xoá trước khi nộp." % ", ".join(sample_ids(rows)))
     warn += check_metric_spec()
-    warn += check_teams()
     if warn:
         print("Cần xem lại:")
         for w in warn:
@@ -677,7 +598,7 @@ def run(mode="real", wait=0.0, try_n=TRY_DEFAULT):
     print("Đã chạy %d/%d câu → %s · trace %s · lỗi: %d" % (len(rows), len(items), rel(path), rel(tpath), n_err))
     print("Run ID: %s" % rows[0]["run_id"])
     if n_err:
-        print("Xem cột error trong %s. Lượt có câu lỗi kỹ thuật: ghi rõ trong eval/report.md, có thể chạy lại thành lượt mới." % rel(path))
+        print("Xem cột error trong %s. Lượt có câu lỗi kỹ thuật: ghi rõ khi báo cáo, có thể chạy lại thành lượt mới." % rel(path))
     empty = [r["id"] for r in rows if r.get("ghi_chu") == "output rỗng"]
     if empty:
         print("⚠️ %d câu model trả về RỖNG (không báo lỗi): %s — thường do hết số token ra tối đa hoặc bộ lọc an toàn. "
@@ -822,7 +743,7 @@ def score(path):
             a, b = res["by_type"][t]
             print("  %-8s %d/%d (%.0f%%)" % (t or "(trống)", a, b, 100.0 * a / b))
     if res["errors"]:
-        print("Lưu ý: %d câu có lỗi khi chạy (cột error) — nói rõ trong eval/report.md." % res["errors"])
+        print("Lưu ý: %d câu có lỗi khi chạy (cột error) — nói rõ khi báo cáo." % res["errors"])
     if res["trace_mismatch"]:
         print("⚠️ %d câu có output / token KHÁC trace của lượt này (traces/%s.jsonl): %s — file lượt đã bị sửa sau khi chạy? "
               "Chỉ điền cột pass và ghi_chu, không sửa cột khác." % (len(res["trace_mismatch"]),
@@ -833,7 +754,7 @@ def score(path):
     if res["name"] in NOT_A_RUN:
         print("File này KHÔNG phải một lượt đánh giá — không chép vào báo cáo.")
     else:
-        print("Chép các số này vào eval/report.md và bảng các lượt chạy trong eval/README.md.")
+        print("Ghi lại các số này cùng run ID khi báo cáo kết quả.")
     return 0
 
 

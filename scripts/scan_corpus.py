@@ -1,4 +1,4 @@
-"""Task G2 bước 3–4 — quét tĩnh corpus và đếm số liệu cho evidence/data-mining.md.
+"""Task G2 bước 3–4 — quét tĩnh corpus và đếm số liệu bằng chứng (README.md §7).
 
 Chạy:  python scripts/scan_corpus.py
        python scripts/scan_corpus.py --codebase <thư mục codebase khác>   # vd bản snapshot nhánh của Minh
@@ -10,7 +10,7 @@ Mỗi repo trong data/corpus/index.json:
 
 Output (KHÔNG commit, nằm trong data/corpus/):
   data/corpus/results.csv     ma, c1, c2, c3, nhom, … (một dòng một repo)
-  data/corpus/summary.json    các tỉ lệ X/Y/Z + mẫu số, để chép sang evidence/data-mining.md
+  data/corpus/summary.json    các tỉ lệ X/Y/Z + mẫu số, dùng cho số liệu ở README.md §7
 Chỉ in mã repo-NN, không in tên hay URL.
 """
 from __future__ import annotations

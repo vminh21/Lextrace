@@ -1,0 +1,1 @@
+{"ngay": "28/11/2026 02:44", "commit": "81e8ef3", "provider": "openai", "lenh": "python eval/ablation.py --tap holdout", "tap": "holdout", "n": 10, "thu": false, "model_thu": ["gpt-6-luna", "gpt-6.1-terra"], "ghi_chu": "Chép từ repo gốc ddkhoa2605/K5-Day15-L3B-MKTT (commit c7054eb): holdout đã chạy một lần, rule 8/10 · llm 0/10 · hybrid 8/10. Không chạy lại."}

@@ -389,8 +389,6 @@ python3 eval/grade.py eval/run-N.csv  # tự điền cột pass, ghi_chu
 python3 run.py score eval/run-N.csv   # in % đạt tổng và theo type
 ```
 
-(`run.py check` sẽ cảnh báo thiếu `TEAMS.md`. Đó là phần kiểm còn lại từ khung hackathon, bỏ qua được.)
-
 Một câu đạt khi: trạng thái C1, C2, C3 khớp nhãn; tập nhóm nhạy cảm của C3 khớp; và hợp các mã `can_cu` bằng đúng tập mã của nhãn, mọi mã đều có trong `citations.json`. Câu `tu_choi` đạt khi output có `tu_choi: true`.
 
 Bốn metric, định nghĩa trong `eval/metric_spec.yaml`, chấm bằng `eval/grade.py`:
@@ -416,7 +414,7 @@ python3 eval/ablation.py --tap holdout            # holdout, chỉ được ch�
 
 Holdout và bộ mù chỉ được chạy đúng một lần. Script ghi file khoá (`eval/holdout.lock`, `eval/blind.lock`) trước khi chạy, kiểm cả lịch sử git để chắc khoá chưa từng được commit, và gọi thử cả hai model trước khi ghi khoá. Bộ mù còn phải khớp sha256 trong `eval/blind.manifest`. File dữ liệu bộ mù (`data/blind/`) không nằm trong repo này.
 
-Lưu ý khi chạy trong repo này: holdout 10 câu đã được dùng một lần ở repo gốc (kết quả ở mục 12), nhưng file khoá và lịch sử git không đi theo. Script sẽ cho chạy lại, và kết quả lần đó không còn là số đo độc lập.
+Holdout 10 câu đã được chạy một lần ở repo gốc (kết quả ở mục 12). File khoá gốc được chép sang `eval/holdout.lock`, nên `--tap holdout` sẽ dừng ngay với thông báo "đã chạy rồi".
 
 Chạy thử với `--limit` sinh file `eval/ablation-*-thu.*`, đã có trong `.gitignore`.
 

@@ -21,7 +21,7 @@ POST /api/sessions/{id}/business ◀──┘                    ▼
     KHÔNG gọi lại AI) → [3]                  → [4] Bản nháp hồ sơ (nhãn BẢN NHÁP)
 ```
 
-Nguyên tắc FE phải giữ (spec.md §4):
+Nguyên tắc FE phải giữ (README.md §3):
 - Màn [2] hiện **đúng** danh sách `se_gui_ra_ngoai` trước khi người dùng bấm gửi. Không tự gọi `analyze` ngay sau `scan`.
 - Màn [3] luôn hiện `giai_thich`, `can_cu`, `bang_chung` (file:dòng) của từng nhóm, và câu miễn trừ trách nhiệm `luu_y`.
 - Nút xác nhận chỉ có ở màn [3]. Bản nháp luôn hiện nhãn "BẢN NHÁP", không có nút "nộp" hay "gửi".

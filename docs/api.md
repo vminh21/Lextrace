@@ -1,9 +1,9 @@
 # API backend cho bản demo web — hợp đồng giữa BE (Minh) và FE
 
 > Bản nháp 27/11/2026. BE viết bằng thư viện chuẩn Python (`http.server`), không cần `pip install`.
-> Chạy: `LEXTRACE_UI=web python3 run.py` → `http://127.0.0.1:8000` (hoặc `python3 codebase/server.py`). Đổi cổng: `LEXTRACE_PORT=8080`.
-> Không đặt `LEXTRACE_UI` thì `python run.py` vẫn là bản dòng lệnh (phương án dự phòng, spec §4). `answer()` không đổi; `eval`, `simulate` chạy như cũ.
-> **Trang web của FE:** mặc định là giao diện Lextrace ở `docs/design/ui/` (`index.html` là trang chính); bản dự phòng một file ở `web/` (chạy với `LEXTRACE_WEB_DIR=web`). Server trả chúng ở `/`, cùng địa chỉ với API → gọi API bằng đường dẫn tương đối `/api/...`, không cần CORS. Dev server riêng (vd Vite ở `localhost:5173`) vẫn gọi được nhờ CORS cho localhost.
+> Chạy: `SHP_UI=web python3 run.py` → `http://127.0.0.1:8000` (hoặc `python3 codebase/server.py`). Đổi cổng: `SHP_PORT=8080`.
+> Không đặt `SHP_UI` thì `python run.py` vẫn là bản dòng lệnh (phương án dự phòng, spec §4). `answer()` không đổi; `eval`, `simulate` chạy như cũ.
+> **Trang web của FE:** mặc định là giao diện Lextrace ở `docs/design/ui/` (`index.html` là trang chính); bản dự phòng một file ở `web/` (chạy với `SHP_WEB_DIR=web`). Server trả chúng ở `/`, cùng địa chỉ với API → gọi API bằng đường dẫn tương đối `/api/...`, không cần CORS. Dev server riêng (vd Vite ở `localhost:5173`) vẫn gọi được nhờ CORS cho localhost.
 
 ## 1. Luồng màn hình
 
@@ -21,7 +21,7 @@ POST /api/sessions/{id}/business ◀──┘                    ▼
     KHÔNG gọi lại AI) → [3]                  → [4] Bản nháp hồ sơ (nhãn BẢN NHÁP)
 ```
 
-Nguyên tắc FE phải giữ (README.md §3):
+Nguyên tắc FE phải giữ (spec.md §4):
 - Màn [2] hiện **đúng** danh sách `se_gui_ra_ngoai` trước khi người dùng bấm gửi. Không tự gọi `analyze` ngay sau `scan`.
 - Màn [3] luôn hiện `giai_thich`, `can_cu`, `bang_chung` (file:dòng) của từng nhóm, và câu miễn trừ trách nhiệm `luu_y`.
 - Nút xác nhận chỉ có ở màn [3]. Bản nháp luôn hiện nhãn "BẢN NHÁP", không có nút "nộp" hay "gửi".
@@ -43,7 +43,7 @@ Nguyên tắc FE phải giữ (README.md §3):
   | 500 | `loi_may_chu` | lỗi lạ phía BE (không lộ chi tiết nội bộ) |
   | 502 | `loi_model` | gọi model lỗi sau khi đã thử lại (BE đã che API key trong thông điệp) |
 
-- Chỉ nhận request từ `http://localhost:*` và `http://127.0.0.1:*` (CORS). FE chạy ở địa chỉ khác thì đặt `LEXTRACE_CORS_ORIGIN=https://…` khi chạy BE. **Mở file HTML trực tiếp (`file://`, Origin `null`) bị chặn**: FE phải chạy bằng dev server trên localhost.
+- Chỉ nhận request từ `http://localhost:*` và `http://127.0.0.1:*` (CORS). FE chạy ở địa chỉ khác thì đặt `SHP_CORS_ORIGIN=https://…` khi chạy BE. **Mở file HTML trực tiếp (`file://`, Origin `null`) bị chặn**: FE phải chạy bằng dev server trên localhost.
 - BE chạy **một luồng**: trong lúc `analyze` (~5–15 giây) hoặc tải repo GitHub (tối đa 30 giây), mọi request khác phải chờ, kể cả `/api/health`.
 - Phiên (`session_id`) lưu trong bộ nhớ BE, hết hạn sau 60 phút, tối đa 100 phiên. Khởi động lại BE là mất phiên.
 - `analyze` gọi model thật nên mất khoảng 5–15 giây. FE hiện trạng thái chờ và **khoá nút** để không gửi hai lần.

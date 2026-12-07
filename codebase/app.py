@@ -4,8 +4,8 @@ Chạy bằng: python run.py   (macOS/Linux có thể là python3, Windows có t
 Nhóm thay bằng giao diện của mình (web, bot…) nhưng giữ `python run.py` là lệnh duy nhất
 để chạy bản chạy thử (sửa hàm run_app() trong run.py nếu cần).
 
-Giao diện web (README.md §9): `LEXTRACE_UI=web python run.py` → chạy codebase/server.py (API + giao diện docs/design/ui/; LEXTRACE_WEB_DIR=web cho bản dự phòng).
-Không đặt LEXTRACE_UI thì vẫn là bản dòng lệnh dưới đây — phương án dự phòng, kết quả như nhau.
+Giao diện web (spec.md §4, §10): `SHP_UI=web python run.py` → chạy codebase/server.py (API + giao diện docs/design/ui/; SHP_WEB_DIR=web cho bản dự phòng).
+Không đặt SHP_UI thì vẫn là bản dòng lệnh dưới đây — phương án dự phòng, kết quả như nhau.
 """
 import os
 import sys
@@ -30,7 +30,7 @@ def _where(e):
     return os.path.relpath(p, base).replace(os.sep, "/") if p.startswith(base) else path
 
 def main() -> int:
-    if (os.environ.get("LEXTRACE_UI") or "").strip().lower() == "web":
+    if (os.environ.get("SHP_UI") or "").strip().lower() == "web":
         import server
         return server.main() or 0
     try:

@@ -1,5 +1,5 @@
 // Dữ liệu cho bản thiết kế. Lấy từ output thật:
-//   LEXTRACE_MODE=rule python -c "import agent; agent.answer('repo:tests/fixtures/mini_repo')"
+//   SHP_MODE=rule python -c "import agent; agent.answer('repo:tests/fixtures/mini_repo')"
 // và từ data/legal/*.json, codebase/rules.py, eval/metric_spec.yaml.
 // Số nào chưa đo thì để null và giao diện hiện "(chưa đo)". Không điền số tự nghĩ ra.
 

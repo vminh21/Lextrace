@@ -27,7 +27,7 @@ def fake_answer_factory(correct_ids):
         else:
             kq = {g: {"trang_thai": "KHONG_KICH_HOAT", "can_cu": []} for g in ("C1", "C2")}
             kq["C3"] = {"trang_thai": "CON_MIEN_TRU", "can_cu": [], "nhom_nhay_cam": []}
-        body = {"tu_choi": False, "ket_qua": kq, "da_gui_ra_ngoai": [], "che_do": os.environ.get("LEXTRACE_MODE")}
+        body = {"tu_choi": False, "ket_qua": kq, "da_gui_ra_ngoai": [], "che_do": os.environ.get("SHP_MODE")}
         return {"output": "chữ\n```json\n" + json.dumps(body, ensure_ascii=False) + "\n```"}
     return answer
 
@@ -66,13 +66,13 @@ class TestCases(unittest.TestCase):
 
 class TestRunAndSummarize(unittest.TestCase):
     def setUp(self):
-        self._mode = os.environ.get("LEXTRACE_MODE")
+        self._mode = os.environ.get("SHP_MODE")
 
-    def tearDown(self):  # run_mode đặt LEXTRACE_MODE; trả lại như cũ để không ảnh hưởng test khác
+    def tearDown(self):  # run_mode đặt SHP_MODE; trả lại như cũ để không ảnh hưởng test khác
         if self._mode is None:
-            os.environ.pop("LEXTRACE_MODE", None)
+            os.environ.pop("SHP_MODE", None)
         else:
-            os.environ["LEXTRACE_MODE"] = self._mode
+            os.environ["SHP_MODE"] = self._mode
 
     def test_run_mode_sets_env_and_grades(self):
         cases = [c for c in ablation.load_cases("dev") if c["id"] in ("c1-ro-001", "c3-vt-001", "c1-am-001")]
@@ -82,7 +82,7 @@ class TestRunAndSummarize(unittest.TestCase):
         self.assertEqual(got["c3-vt-001"]["pass"], 0)
         self.assertEqual(got["c3-vt-001"]["phan_loai_viet_tat"], 0)
         self.assertEqual(got["c1-am-001"]["bao_dong_gia"], 0)
-        self.assertEqual(os.environ.get("LEXTRACE_MODE"), "rule")
+        self.assertEqual(os.environ.get("SHP_MODE"), "rule")
 
     def test_crash_in_answer_is_recorded_not_raised(self):
         def boom(text):
@@ -123,14 +123,14 @@ class TestRunAndSummarize(unittest.TestCase):
 class TestReportAndHoldoutLock(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
-        self._mode = os.environ.get("LEXTRACE_MODE")
+        self._mode = os.environ.get("SHP_MODE")
 
     def tearDown(self):
         shutil.rmtree(self.dir)
         if self._mode is None:
-            os.environ.pop("LEXTRACE_MODE", None)
+            os.environ.pop("SHP_MODE", None)
         else:
-            os.environ["LEXTRACE_MODE"] = self._mode
+            os.environ["SHP_MODE"] = self._mode
 
     def test_report_has_all_modes_and_n(self):
         cases = ablation.load_cases("dev")
@@ -386,7 +386,7 @@ class TestBlindTap(unittest.TestCase):
                     dict(modes=list(ablation.MODES), provider="openai", limit=3)):
             with self.assertRaises(SystemExit):
                 ablation.check_can_run("blind", bad["modes"], provider=bad["provider"], limit=bad["limit"])
-        with mock.patch.dict(os.environ, {"LEXTRACE_LLM_CODES": "closed"}):
+        with mock.patch.dict(os.environ, {"SHP_LLM_CODES": "closed"}):
             ablation.check_can_run("blind", list(ablation.MODES), provider="openai", limit=None)  # không ném
         lock = os.path.join(self.dir, "blind.lock")
         ablation.claim_holdout(lock, {"tap": "blind"}, history=[], ten="bộ mù")
@@ -398,27 +398,27 @@ class TestBlindTap(unittest.TestCase):
         self.assertIn("bộ mù", str(cm.exception.code))
 
     def test_blind_requires_closed_llm_codes(self):
-        # Khoa (28/11): bộ mù chạy B với danh sách mã đóng (LEXTRACE_LLM_CODES=closed); thiếu thì dừng trước khi ghi khoá
+        # Khoa (28/11): bộ mù chạy B với danh sách mã đóng (SHP_LLM_CODES=closed); thiếu thì dừng trước khi ghi khoá
         full = dict(modes=list(ablation.MODES), provider="openai", limit=None)
         for val in (None, "", "open"):
-            env = {k: v for k, v in os.environ.items() if k != "LEXTRACE_LLM_CODES"}
+            env = {k: v for k, v in os.environ.items() if k != "SHP_LLM_CODES"}
             if val is not None:
-                env["LEXTRACE_LLM_CODES"] = val
+                env["SHP_LLM_CODES"] = val
             with mock.patch.dict(os.environ, env, clear=True):
                 with self.assertRaises(SystemExit) as cm:
                     ablation.check_can_run("blind", **full)
-                self.assertIn("LEXTRACE_LLM_CODES", str(cm.exception.code))
-        with mock.patch.dict(os.environ, {"LEXTRACE_LLM_CODES": "closed"}):
+                self.assertIn("SHP_LLM_CODES", str(cm.exception.code))
+        with mock.patch.dict(os.environ, {"SHP_LLM_CODES": "closed"}):
             ablation.check_can_run("blind", **full)  # không ném
-        env = {k: v for k, v in os.environ.items() if k != "LEXTRACE_LLM_CODES"}
+        env = {k: v for k, v in os.environ.items() if k != "SHP_LLM_CODES"}
         with mock.patch.dict(os.environ, env, clear=True):
             ablation.check_can_run("holdout", **full)  # holdout giữ nguyên luật cũ
 
     def test_report_shows_llm_codes(self):
         cases = ablation.load_cases("dev")[:2]
         sums = {m: ablation.summarize(ablation.run_mode(cases, m, answer=fake_answer_factory(set()))) for m in ablation.MODES}
-        md = ablation.render_md("blind", sums, meta={"LEXTRACE_LLM_CODES": "closed"})
-        self.assertIn("LEXTRACE_LLM_CODES=`closed`", md)
+        md = ablation.render_md("blind", sums, meta={"SHP_LLM_CODES": "closed"})
+        self.assertIn("SHP_LLM_CODES=`closed`", md)
 
 
 if __name__ == "__main__":

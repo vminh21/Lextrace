@@ -3,7 +3,7 @@
 > Ghi lúc 07:03 ngày 28/11 (giờ commit `d7444c4`), **trước** khi khoá code (12:00) và trước khi chạy bộ mù; manifest đã khoá lúc 06:58 (commit `b7d8141`). Khoa chốt. Sau khi chạy, báo cáo theo đúng các quy tắc dưới đây; không đổi quy tắc theo kết quả. Bộ mù: 12 câu, sha256 trong `eval/blind.manifest`, giao việc ở issue #20.
 
 ## 1. Chạy gì, báo gì
-- Ba cấu hình chạy **một lần**, cùng commit `code-freeze`: A (rule), C (hybrid, cấu hình mặc định), B (chỉ LLM, **bản có danh sách mã đóng**, `LEXTRACE_LLM_CODES=closed`, model mạnh nhất). B nguyên bản không chạy trên bộ mù vì khoá chỉ cho một lần chạy; việc B nguyên bản tự bịa mã đã đo trên dev (50/50 câu có mã ngoài bảng luật).
+- Ba cấu hình chạy **một lần**, cùng commit `code-freeze`: A (rule), C (hybrid, cấu hình mặc định), B (chỉ LLM, **bản có danh sách mã đóng**, `SHP_LLM_CODES=closed`, model mạnh nhất). B nguyên bản không chạy trên bộ mù vì khoá chỉ cho một lần chạy; việc B nguyên bản tự bịa mã đã đo trên dev (50/50 câu có mã ngoài bảng luật).
 - Mỗi cấu hình báo: số câu đạt k/12 kèm khoảng Wilson 95%, bốn metric (k/n), danh sách câu trượt kèm nguyên nhân. Chấm bằng `eval/grade.py` không sửa.
 - Câu có lỗi hạ tầng (cột `error` khác rỗng) sau một lần chạy lại theo issue #20 vẫn lỗi thì tính là **trượt** và ghi riêng.
 - Cỡ mẫu nhỏ: metric có n < 10 (`SMALL_N` của `grade.py`) chỉ báo k/n, **không** kết luận đạt hay chưa đạt. Trên bộ này gồm `phan_loai_viet_tat` (n = 1) và `bao_dong_gia` (n = 4).
@@ -29,7 +29,7 @@ Trong mọi trường hợp: nêu đủ g và l, không chỉ hiệu số; khôn
 Vì B đã được cho danh sách mã đóng, chênh lệch B–C ở đây đo khả năng **áp luật**, không đo việc bịa mã. Vẫn báo số mã ngoài bảng luật nếu có.
 
 ## 4. Chuẩn "đạt"
-Áp đúng nguyên văn spec của repo gốc §7 cho cấu hình C. Chưa đạt thì ghi "chưa đạt chuẩn trên bộ mù"; **không** đổi chuẩn, không chọn tập con để đạt.
+Áp đúng nguyên văn `spec.md` §7 cho cấu hình C. Chưa đạt thì ghi "chưa đạt chuẩn trên bộ mù"; **không** đổi chuẩn, không chọn tập con để đạt.
 
 ## 5. So với các số trước
 Đặt cạnh: benchmark 30 (run-1 21/30, run-2 24/30, run-3/4 khi có), phần code thật của benchmark (hybrid 6/12, rule 5/12), holdout cũ (A 8/10, C 8/10, B 0/10), dev 50 (hybrid 42–47/50).
@@ -51,8 +51,8 @@ Nhóm 5: **không** đổi nhãn, không loại câu. Ghi riêng trong báo cáo
 - 4 câu C3 có giả định loại hình và quy mô ghi nguyên văn trong `mo_ta` (không lấy từ repo); 8 câu còn lại không biết loại hình nên C3 là `CAN_NGUOI_XAC_NHAN`.
 - C1 có đủ 3 trạng thái nhưng chỉ 1 câu `CAN_LUAT_SU`; chỉ 1 câu tag `vt`: không kết luận gì từ riêng hai chỗ này.
 - 3 câu không có bảng CSDL nên `schema` rỗng (ngoại lệ ở `data/cases/LABELING.md` §14).
-- Khoa đã xem nhãn bộ mù trước khi làm phần cơ học của #24 (ghi ở spec của repo gốc §10); Minh, người sửa prompt, không xem.
+- Khoa đã xem nhãn bộ mù trước khi làm phần cơ học của #24 (ghi ở `spec.md` §10); Minh, người sửa prompt, không xem.
 
 ## 8. Sau khi có kết quả
 - Không sửa prompt, từ khoá, rule theo kết quả này trước CP4.
-- Sửa sau CP4 thì ghi riêng trong spec của repo gốc §10 là "sửa sau khi xem bộ mù"; từ đó bộ này là dữ liệu dev, không còn gọi là mù.
+- Sửa sau CP4 thì ghi riêng trong `spec.md` §10 là "sửa sau khi xem bộ mù"; từ đó bộ này là dữ liệu dev, không còn gọi là mù.

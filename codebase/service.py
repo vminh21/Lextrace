@@ -1,7 +1,7 @@
 """Lớp dịch vụ cho bản demo web (docs/api.md). Không phụ thuộc HTTP — server.py chỉ chuyển request vào đây.
 
-Luồng hai bước (docs/api.md §1): scan() chỉ quét tĩnh và trả ĐÚNG những gì sẽ gửi ra model; người dùng bấm gửi
-thì analyze() mới gọi model. business() sửa loại hình / số chủ thể và chỉ chạy lại rule engine,
+Luồng hai bước (spec.md §4, §9): scan() chỉ quét tĩnh và trả ĐÚNG những gì sẽ gửi ra model; người dùng bấm gửi
+thì analyze() mới gọi model. business() sửa loại hình / số chủ thể và chỉ chạy lại rule engine (spec.md §6),
 confirm() sinh bản nháp hồ sơ từ kết luận mới nhất. answer() ở agent.py không đổi; các bước ở đây gọi cùng các
 công cụ trong tools.py theo cùng thứ tự với agent._pipeline.
 """
@@ -26,7 +26,7 @@ import tools
 from tools import MAX_STEPS, apply_rules, classify_columns, draft_dpia, verify_paths
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEMO_DIR = os.environ.get("LEXTRACE_DEMO_DIR") or os.path.join(ROOT, "data", "demo_repos")
+DEMO_DIR = os.environ.get("SHP_DEMO_DIR") or os.path.join(ROOT, "data", "demo_repos")
 
 MAX_ZIP_BYTES = 20 * 1024 * 1024        # file .zip tải lên / tải từ GitHub
 MAX_ZIP_MEMBERS = 5000                  # số mục tối đa trong zip
@@ -174,7 +174,7 @@ def list_demo_repos(demo_dir=None) -> list:
 # ---------------------------------------------------------------- xem trước "sẽ gửi gì ra ngoài"
 
 def _mode(requested=None):
-    env = (os.environ.get("LEXTRACE_MODE") or "").strip().lower()
+    env = (os.environ.get("SHP_MODE") or "").strip().lower()
     m = (requested or (env if env in WEB_MODES else "hybrid")).strip().lower()
     if m not in WEB_MODES:
         raise bad("Chế độ %r không dùng trên web (chỉ: %s)." % (m, ", ".join(WEB_MODES)))

@@ -24,7 +24,7 @@ def report_json(out):
 
 
 def run(text, mode="rule"):
-    with mock.patch.dict(os.environ, {"LEXTRACE_MODE": mode}):
+    with mock.patch.dict(os.environ, {"SHP_MODE": mode}):
         return agent.answer(text)["output"]
 
 
@@ -122,7 +122,7 @@ class TestAblationBVariants(unittest.TestCase):
             seen.append((system, user, model))
             return {"text": '{"C1": {"trang_thai": "KHONG_KICH_HOAT", "can_cu": []}}', "model": "mock",
                     "tokens_in": 1, "tokens_out": 1}
-        env = {"LEXTRACE_LLM_CODES": codes, "LEXTRACE_LLM_MODEL": "model-manh-nhat"}
+        env = {"SHP_LLM_CODES": codes, "SHP_LLM_MODEL": "model-manh-nhat"}
         with mock.patch.dict(os.environ, env), mock.patch.object(agent, "call_model", fake):
             run(json.dumps(CASE_C, ensure_ascii=False), mode="llm")
         return seen

@@ -68,7 +68,7 @@ class ServerTest(unittest.TestCase):
         mock.patch("classify.call_model", tracing.model_call(self.cls_mock)).start()
         mock.patch("verify.call_model", tracing.model_call(self.ver_mock)).start()
         self.addCleanup(mock.patch.stopall)
-        os.environ.pop("LEXTRACE_MODE", None)
+        os.environ.pop("SHP_MODE", None)
 
     def call(self, method, path, body=None, headers=None, raw=None):
         data = raw if raw is not None else (json.dumps(body).encode("utf-8") if body is not None else None)
@@ -108,7 +108,7 @@ class TestFlow(ServerTest):
         self.assertEqual(body["thong_ke"]["so_loi_goi_ra_ngoai"], 1)
 
     def test_preview_is_exactly_what_is_sent(self):
-        """Màn 'sẽ gửi gì ra ngoài' phải khớp đúng prompt thật gửi cho model (docs/api.md §1)."""
+        """Màn 'sẽ gửi gì ra ngoài' phải khớp đúng prompt thật gửi cho model (spec.md §4, §9)."""
         body = self.scan_case()
         prev = body["se_gui_ra_ngoai"]
         self.assertNotIn("sk-proj-abcdef", json.dumps(prev))
@@ -277,7 +277,7 @@ class TestSecurity(ServerTest):
         self.assertIsNone(headers.get("Access-Control-Allow-Origin"))
 
     def test_configured_origin(self):
-        with mock.patch.dict(os.environ, {"LEXTRACE_CORS_ORIGIN": "https://fe.example"}):
+        with mock.patch.dict(os.environ, {"SHP_CORS_ORIGIN": "https://fe.example"}):
             status, _, headers = self.call("GET", "/api/health", headers={"Origin": "https://fe.example"})
         self.assertEqual((status, headers.get("Access-Control-Allow-Origin")), (200, "https://fe.example"))
 
@@ -333,19 +333,19 @@ class TestStaticAndEntry(ServerTest):
 
     def test_shp_ui_web_starts_server_instead_of_cli(self):
         import app
-        with mock.patch.dict(os.environ, {"LEXTRACE_UI": "web"}), mock.patch.object(server, "main", return_value=None) as m:
+        with mock.patch.dict(os.environ, {"SHP_UI": "web"}), mock.patch.object(server, "main", return_value=None) as m:
             self.assertEqual(app.main(), 0)
         m.assert_called_once()
 
 
 class TestSameResultAsCli(ServerTest):
-    """README.md §9: web và dòng lệnh cho cùng kết luận trên cùng đầu vào."""
+    """spec.md §4: web và dòng lệnh cho cùng kết luận trên cùng đầu vào."""
 
     def test_web_findings_equal_answer_json(self):
         import re
         import agent
         for mode in ("rule", "hybrid"):
-            with mock.patch.dict(os.environ, {"LEXTRACE_MODE": mode}):
+            with mock.patch.dict(os.environ, {"SHP_MODE": mode}):
                 out = agent.answer(json.dumps(CASE))["output"]
             cli = json.loads(re.findall(r"```json\s*(.*?)```", out, re.S)[-1])
             sid = self.scan_case(che_do=mode)["session_id"]

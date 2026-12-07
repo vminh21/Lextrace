@@ -11,7 +11,7 @@ Chạy:
     python eval/ablation.py --modes rule --limit 5   # chạy thử nhanh → file *-thu, không phải số báo cáo
     python eval/ablation.py --tap holdout            # 10 case holdout — ĐÚNG MỘT LẦN, cần model thật
     python eval/ablation.py --tao-manifest --khoa-duyet="<giờ> (Khoa)"   # in eval/blind.manifest (chỉ mã băm)
-    LEXTRACE_LLM_CODES=closed python eval/ablation.py --tap blind   # bộ mù (issue #20) — ĐÚNG MỘT LẦN, khớp manifest
+    SHP_LLM_CODES=closed python eval/ablation.py --tap blind   # bộ mù (issue #20) — ĐÚNG MỘT LẦN, khớp manifest
 
 Ghi ra:
     eval/ablation-<tap>-<mode>.csv   mỗi case một dòng: id, tag, pass, 4 metric, token, ghi_chu
@@ -156,7 +156,7 @@ def case_input(c):
 # ---------------------------------------------------------------- chạy và chấm
 def run_mode(cases, mode, answer=None, citations=None, progress=False):
     """Chạy một chế độ trên danh sách case. → danh sách dòng kết quả (đã chấm)."""
-    os.environ["LEXTRACE_MODE"] = mode  # agent đọc LEXTRACE_MODE mỗi lần gọi answer()
+    os.environ["SHP_MODE"] = mode  # agent đọc SHP_MODE mỗi lần gọi answer()
     import tracing  # khung đếm token và số lần gọi model qua @model_call
     if answer is None:
         import agent
@@ -248,7 +248,7 @@ def render_md(tap, sums, meta):
            "",
            "Chạy %s · commit `%s` · lệnh `%s` · MODEL_PROVIDER=`%s`%s" % (
                meta.get("ngay", "—"), meta.get("commit", "—"), meta.get("lenh", "—"), meta.get("provider", "—"),
-               " · LEXTRACE_LLM_CODES=`%s`" % (meta["LEXTRACE_LLM_CODES"] or "trống: B nguyên bản") if "LEXTRACE_LLM_CODES" in meta else ""),
+               " · SHP_LLM_CODES=`%s`" % (meta["SHP_LLM_CODES"] or "trống: B nguyên bản") if "SHP_LLM_CODES" in meta else ""),
            "", "Model thực tế: " + " · ".join("%s: %s" % (LABEL[m], ", ".join(sums[m]["models"]) or "không gọi model") for m in modes)]
     fake = [m for m in modes if is_fake(sums[m], m)]
     if fake:
@@ -330,9 +330,9 @@ def check_can_run(tap, modes, provider, limit):
         sys.exit("DỪNG: %s phải chạy đủ 3 chế độ %s trong cùng một lần." % (ten, ", ".join(MODES)))
     if (provider or "fake") in ("fake", "mock"):
         sys.exit("DỪNG: MODEL_PROVIDER=%s là model giả. %s chỉ chạy một lần — nối model thật trước." % (provider, ten))
-    if tap == "blind" and (os.environ.get("LEXTRACE_LLM_CODES") or "").strip().lower() != "closed":
+    if tap == "blind" and (os.environ.get("SHP_LLM_CODES") or "").strip().lower() != "closed":
         # Khoa (28/11): bộ mù chạy B với danh sách mã đóng (B công bằng, #24 mục 9)
-        sys.exit("DỪNG: bộ mù phải chạy với LEXTRACE_LLM_CODES=closed (B có danh sách mã đóng). Đặt biến này rồi chạy lại; "
+        sys.exit("DỪNG: bộ mù phải chạy với SHP_LLM_CODES=closed (B có danh sách mã đóng). Đặt biến này rồi chạy lại; "
                  "chưa ghi khoá.")
 
 
@@ -445,7 +445,7 @@ def main(argv):
     suffix = "-thu" if limit else ""
     meta = {"ngay": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"), "commit": _commit(), "provider": provider,
             "lenh": "python eval/ablation.py " + " ".join(argv), "tap": tap, "n": len(cases), "thu": bool(limit),
-            "LEXTRACE_LLM_CODES": os.environ.get("LEXTRACE_LLM_CODES") or ""}
+            "SHP_LLM_CODES": os.environ.get("SHP_LLM_CODES") or ""}
     if tap in LOCKS:  # holdout, bộ mù: đúng một lần. Bộ mù đã qua kiểm manifest ở load_cases (trước khi ghi khoá)
         # dừng ở đây nếu chưa gọi được model thật — gọi thử cả model kiểm chứng của hybrid
         verify = ai.verify_model() if hasattr(ai, "verify_model") else None  # có từ PR #8 (MODEL_NAME_VERIFY)

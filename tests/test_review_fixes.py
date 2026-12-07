@@ -28,7 +28,7 @@ def report_json(out):
 
 
 def run(text, mode="rule"):
-    with mock.patch.dict(os.environ, {"LEXTRACE_MODE": mode}):
+    with mock.patch.dict(os.environ, {"SHP_MODE": mode}):
         return agent.answer(text)["output"]
 
 

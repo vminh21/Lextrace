@@ -4,7 +4,7 @@
 Chạy:   python eval/build_benchmark.py          # ghi eval/benchmark.csv
         python eval/build_benchmark.py --dry    # chỉ in thống kê, không ghi
 
-Quy tắc (README.md §8):
+Quy tắc (AGENTS.md, plan T2):
 - Chỉ lấy case split == "dev". Gặp id holdout → dừng.
 - Ô `input` = case bỏ trường `nhan` và bỏ `id` (id như "c3-vt-001" lộ nhóm/tag cho hệ thống).
   Khung gửi nguyên ô này vào answer(text).
@@ -119,7 +119,7 @@ def main():
     old = read_existing()
     new = {r["id"]: r for r in rows}
     # Sửa expected chỉ được phép TRƯỚC CP2 (hoặc khi câu chưa vào main), gọi rõ --cho-sua-expected=<id,...>
-    # và đã ghi log ở data/cases/LABELING.md §13. Sau khi chốt benchmark: không dùng cờ này.
+    # và đã ghi log ở data/cases/LABELING.md §13. Sau CP2: không dùng cờ này (AGENTS.md).
     allow_exp = set()
     for a in sys.argv[1:]:
         if a.startswith("--cho-sua-expected="):
@@ -129,7 +129,7 @@ def main():
     dropped = [i for i in old if i not in new and i not in TEMPLATE_IDS]
     if changed or dropped:
         sys.exit("DỪNG, không ghi file. Sửa expected: %s · Mất câu: %s. "
-                 "Sau khi chốt benchmark chỉ được thêm câu." % (changed or "—", dropped or "—"))
+                 "Sau CP2 chỉ được thêm câu (AGENTS.md)." % (changed or "—", dropped or "—"))
     # Đổi input của câu đã có chỉ được phép khi gọi rõ --cho-sua-input=id1,id2 VÀ đã ghi log ở
     # data/cases/LABELING.md §13 (giờ · đổi gì · vì sao · ai duyệt).
     allowed = set()

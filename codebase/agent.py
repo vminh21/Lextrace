@@ -3,7 +3,7 @@
 Hợp đồng: answer(text: str) -> {"output": str}. Output = phần chữ cho người đọc + MỘT khối ```json ở cuối
 {"tu_choi", "ket_qua": {"C1","C2","C3"}, "da_gui_ra_ngoai", "che_do"}.
 
-Hình dạng (README.md §3): WORKFLOW CỐ ĐỊNH, không phải agent — thứ tự bước không đổi theo input:
+Hình dạng (spec.md §4): WORKFLOW CỐ ĐỊNH, không phải agent — thứ tự bước không đổi theo input:
   1. đọc đầu vào (repo:<đường dẫn> · Case JSON · câu tự do → từ chối kèm hướng dẫn)
   2. scan_repo / scan_case     — tầng tĩnh: cột, sink, dấu hiệu đồng ý
   3. classify_columns          — AI (hybrid) hoặc từ khoá (rule): tên cột → nhóm dữ liệu
@@ -11,7 +11,7 @@ Hình dạng (README.md §3): WORKFLOW CỐ ĐỊNH, không phải agent — th�
   5. apply_rules               — code: C1, C2, C3 + mã căn cứ lấy từ data/legal (AI không sinh mã điều luật)
   6. draft_dpia + report       — bản nháp hồ sơ (chờ người duyệt) + kết luận
 
-Chế độ (biến môi trường LEXTRACE_MODE, đọc lúc chạy): rule · hybrid (mặc định) · llm (ablation B: một lần gọi model, không qua rules).
+Chế độ (biến môi trường SHP_MODE, đọc lúc chạy): rule · hybrid (mặc định) · llm (ablation B: một lần gọi model, không qua rules).
 """
 import json
 import os
@@ -33,7 +33,7 @@ OUT_OF_SCOPE = re.compile(r"(chứng nhận|giấy chứng|cấp giấy|cam kế
 
 
 def _mode():
-    m = (os.environ.get("LEXTRACE_MODE") or "hybrid").strip().lower()
+    m = (os.environ.get("SHP_MODE") or "hybrid").strip().lower()
     return m if m in MODES else "hybrid"
 
 
@@ -103,7 +103,7 @@ def _pipeline(ctx, mode):
 
 
 def _confirm():
-    """Cổng người duyệt (README.md §3, bước 6): chỉ sinh bản nháp hồ sơ SAU KHI người chịu trách nhiệm xác nhận kết luận gần nhất.
+    """Cổng người duyệt (spec.md §4): chỉ sinh bản nháp hồ sơ SAU KHI người chịu trách nhiệm xác nhận kết luận gần nhất.
 
     Chỉ xác nhận được kết luận của lượt NGAY TRƯỚC: lượt nào khác (kể cả lượt bị từ chối) cũng xoá _LAST.
     _LAST là biến của tiến trình, đủ cho CLI một người dùng; chạy nhiều phiên song song thì phải gắn theo phiên."""
@@ -151,15 +151,15 @@ def _llm_context():
 
 def _llm_codes_closed():
     """Mục 9 (Khoa): hai bản B để so công bằng với hybrid.
-    LEXTRACE_LLM_CODES=closed → cho model bảng mã citations.json, chỉ được chọn trong đó; mặc định (trống) → B nguyên bản."""
-    return (os.environ.get("LEXTRACE_LLM_CODES") or "").strip().lower() == "closed"
+    SHP_LLM_CODES=closed → cho model bảng mã citations.json, chỉ được chọn trong đó; mặc định (trống) → B nguyên bản."""
+    return (os.environ.get("SHP_LLM_CODES") or "").strip().lower() == "closed"
 
 
 def _llm_model():
     """B dùng model mạnh nhất đang có: model kiểm chứng nếu có (vd gpt-6.1-terra), không thì model mặc định.
-    Đổi bằng LEXTRACE_LLM_MODEL."""
+    Đổi bằng SHP_LLM_MODEL."""
     import ai
-    return (os.environ.get("LEXTRACE_LLM_MODEL") or "").strip() or ai.verify_model() or None
+    return (os.environ.get("SHP_LLM_MODEL") or "").strip() or ai.verify_model() or None
 
 
 def _code_menu():
@@ -174,7 +174,7 @@ def _as_list(v):
 
 
 def _llm_only(ctx):
-    """Chế độ llm = cấu hình B của ablation, CHỈ chạy khi LEXTRACE_MODE=llm (mặc định là hybrid).
+    """Chế độ llm = cấu hình B của ablation, CHỈ chạy khi SHP_MODE=llm (mặc định là hybrid).
     Model tự kết luận và tự nêu mã điều luật; mã được GIỮ NGUYÊN để đo tỉ lệ bịa mã,
     mã không có trong citations.json được liệt kê riêng ở "ma_ngoai_bang_luat"."""
     from classify import parse_json_reply

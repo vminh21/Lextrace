@@ -21,7 +21,7 @@ personas:           # ≥3 kiểu người dùng; share cộng lại = 1
     share: 0.5              # tỉ lệ người dùng kiểu này
     uses_per_month: 4       # nhiều app / tháng cho nhiều khách
     turns_per_session: 2    # quét, sửa, quét lại
-    source: "(tự ước tính) — chờ phỏng vấn freelancer/agency (bằng chứng phỏng vấn ở repo gốc) để thay"
+    source: "(tự ước tính) — chờ phỏng vấn freelancer/agency (evidence/interviews/) để thay"
   - name: tech_lead_startup
     share: 0.2
     uses_per_month: 2       # quét trước mỗi đợt phát hành / trước khi gọi vốn

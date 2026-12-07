@@ -8,19 +8,26 @@ Mọi bước dưới đây đã được bấm thử trên Chrome ngày 28/11 (
 
 ## 0. Chuẩn bị (làm trước khi lên, mất khoảng 5 phút)
 
-1. **Lấy code mới nhất:** `git pull` trên nhánh `main`.
+1. **Lấy code mới nhất.** Nếu PR #28 đã merge vào `main`:
+   ```bash
+   git checkout main && git pull
+   ```
+   Nếu PR #28 chưa merge:
+   ```bash
+   git fetch origin && git checkout thang/ui-noi-api && git pull
+   ```
 2. **Kiểm file `.env`** ở gốc repo có API key (không mở file ra màn hình chiếu).
 3. **Bật server:**
    ```bash
-   LEXTRACE_UI=web python3 run.py
+   SHP_UI=web python3 run.py
    ```
-   Trên Windows (PowerShell): `$env:LEXTRACE_UI="web"; python run.py`
+   Trên Windows (PowerShell): `$env:SHP_UI="web"; python run.py`
 4. **Mở trình duyệt ở cửa sổ ẩn danh**, vào `http://127.0.0.1:8000`.
    - Cửa sổ ẩn danh để trang không nhớ phiên thử trước đó.
    - Phóng to chữ (Cmd/Ctrl +) cho người ngồi xa đọc được.
 5. **Chạy thử repo B một lần** (Cảnh 1 bên dưới) để chắc model gọi được, rồi đóng cửa sổ, mở cửa sổ ẩn danh mới.
 
-> Báo lỗi cổng bận (`Address already in use`): thêm `LEXTRACE_PORT=8001` vào lệnh và mở `http://127.0.0.1:8001`.
+> Báo lỗi cổng bận (`Address already in use`): thêm `SHP_PORT=8001` vào lệnh và mở `http://127.0.0.1:8001`.
 
 ---
 
@@ -88,7 +95,7 @@ Câu nói: "Không phải app nào có AI cũng bị báo đỏ. Hệ thống ph
 | Chuẩn "đạt" nhóm tự đặt (≥ 80% **và** trích dẫn đúng 100%) | **Chưa đạt**: trích dẫn đúng 17/21 (81%) | PR #26 |
 | Câu nhóm tự viết / câu từ code thật | 17–18/18 · 6/12 | PR #26 |
 | Từ chối đúng khi thiếu căn cứ | 14/14 | PR #26 |
-| AI làm một mình (không rule engine), 50 câu dev | 0/50; có danh sách mã điều luật vẫn chỉ 1/50 | PR #23, spec của repo gốc §10 |
+| AI làm một mình (không rule engine), 50 câu dev | 0/50; có danh sách mã điều luật vẫn chỉ 1/50 | PR #23, `spec.md` §10 |
 | Holdout cũ, 10 câu, chạy một lần | hybrid 8/10 · rule 8/10 · AI một mình 0/10 | PR #19 |
 | Bộ mù 12 câu | xem số Khoa tổng hợp (Thịnh chạy sau khoá code) | issue #20 |
 | Chi phí một lượt quét | 1–2 lần gọi model, dưới 3.000 token, 4–8 giây | thử ngày 28/11 |
@@ -119,8 +126,8 @@ Câu nói: "Không phải app nào có AI cũng bị báo đỏ. Hệ thống ph
 | Sự cố | Làm gì |
 |---|---|
 | Mất mạng / model báo lỗi | Chuyển sang chế độ **rule** (kéo xuống ở trang đầu). Cảnh 2 và 3 chạy được hoàn toàn không cần mạng. |
-| Trang trắng | Tắt server, chạy lại với giao diện dự phòng: `LEXTRACE_UI=web LEXTRACE_WEB_DIR=web python3 run.py`. Bản này là một file, cùng luồng. |
-| Báo cổng bận | Thêm `LEXTRACE_PORT=8001`, mở `http://127.0.0.1:8001`. |
+| Trang trắng | Tắt server, chạy lại với giao diện dự phòng: `SHP_UI=web SHP_WEB_DIR=web python3 run.py`. Bản này là một file, cùng luồng. |
+| Báo cổng bận | Thêm `SHP_PORT=8001`, mở `http://127.0.0.1:8001`. |
 | Trang hiện kết quả cũ | Bấm logo **Lextrace** để về trang đầu, hoặc mở cửa sổ ẩn danh mới. |
 | Gửi kiểm tra chờ quá 30 giây | Tải lại trang, quét lại. Nếu vẫn treo, chuyển sang chế độ rule. |
 

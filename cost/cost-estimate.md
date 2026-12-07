@@ -32,11 +32,11 @@ Lệnh: `python run.py simulate --rate-from eval/run-2.csv`. Bảng chép từ `
 
 Chi phí / task thành công = chi phí trung bình mỗi phiên ÷ tỉ lệ đạt — **không coi như đạt 100%**.
 
-Ghi chú: token đo trên code hiện tại (sau commit b677df6, phương án (b)); tỉ lệ đạt lấy từ run-2 như đề yêu cầu. changelog ở spec của repo gốc §10 ghi token vào của phương án (b) ngang mốc trước đó (~70k so với ~69k / 50 câu).
+Ghi chú: token đo trên code hiện tại (sau commit b677df6, phương án (b)); tỉ lệ đạt lấy từ run-2 như đề yêu cầu. changelog ở `spec.md` §10 ghi token vào của phương án (b) ngang mốc trước đó (~70k so với ~69k / 50 câu).
 
 ## 3. So với impact
 
-- Impact / người / tháng (spec của repo gốc §2): *(chưa đo)* — §2 chưa có số người gặp, số lần / tháng và thời gian mỗi lần.
+- Impact / người / tháng (`spec.md` §2): *(chưa đo)* — §2 chưa có số người gặp, số lần / tháng và thời gian mỗi lần.
 - Chi phí / người / tháng (cơ sở, model gpt-6-luna + gpt-6.1-terra): $0.0050 (≈ $5.03 / tháng cho 1.000 người).
 - **Kết luận một dòng — đáng làm không:** chi phí model không phải rào cản (dưới 1 cent / người / tháng kể cả khi tính toàn bộ token theo giá gpt-6.1-terra); còn đáng làm hay không phụ thuộc impact, mà impact chưa đo nên chưa kết luận được.
 

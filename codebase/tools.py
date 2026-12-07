@@ -1,4 +1,4 @@
-"""Công cụ của bài toán — mỗi công cụ một hàm @tool (khung tự ghi vào trace). Khớp bảng công cụ ở README.md §5.
+"""Công cụ của bài toán — mỗi công cụ một hàm @tool (khung tự ghi vào trace). Khớp bảng công cụ ở spec.md §4.
 
 | Công cụ            | Input                                   | Output                                 | Tác động ra ngoài? |
 |--------------------|-----------------------------------------|----------------------------------------|--------------------|

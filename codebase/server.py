@@ -1,17 +1,17 @@
 """Backend HTTP cho bản demo web — chỉ dùng thư viện chuẩn. Hợp đồng API: docs/api.md.
 
-Chạy:  SHP_UI=web python3 run.py              → http://127.0.0.1:8000  (lệnh chính, qua codebase/app.py)
+Chạy:  LEXTRACE_UI=web python3 run.py              → http://127.0.0.1:8000  (lệnh chính, qua codebase/app.py)
        python3 codebase/server.py            (tương đương)
-       SHP_PORT=8080 python3 codebase/server.py
-       SHP_CORS_ORIGIN=https://fe.example python3 codebase/server.py   (FE chạy ở địa chỉ khác localhost)
+       LEXTRACE_PORT=8080 python3 codebase/server.py
+       LEXTRACE_CORS_ORIGIN=https://fe.example python3 codebase/server.py   (FE chạy ở địa chỉ khác localhost)
 
-- Chỉ lắng nghe 127.0.0.1 (đổi bằng SHP_HOST nếu thật sự cần).
+- Chỉ lắng nghe 127.0.0.1 (đổi bằng LEXTRACE_HOST nếu thật sự cần).
 - Một luồng: tracing của khung giữ một trace tại một thời điểm, và demo chỉ có một người dùng.
-- CORS chỉ cho localhost / 127.0.0.1 và SHP_CORS_ORIGIN: trang web lạ mở trên máy demo không gọi được API
+- CORS chỉ cho localhost / 127.0.0.1 và LEXTRACE_CORS_ORIGIN: trang web lạ mở trên máy demo không gọi được API
   (để không đốt tiền API).
-- Không sửa run.py: không đặt SHP_UI thì `python run.py` vẫn là bản dòng lệnh; eval / simulate vẫn gọi agent.answer().
+- Không sửa run.py: không đặt LEXTRACE_UI thì `python run.py` vẫn là bản dòng lệnh; eval / simulate vẫn gọi agent.answer().
 - Trang web (FE): mặc định là giao diện Lextrace ở docs/design/ui/ (có thì dùng), không có thì web/.
-  Đổi bằng SHP_WEB_DIR (vd SHP_WEB_DIR=web để dùng bản dự phòng một file). Server trả file tĩnh ở "/", cùng địa chỉ
+  Đổi bằng LEXTRACE_WEB_DIR (vd LEXTRACE_WEB_DIR=web để dùng bản dự phòng một file). Server trả file tĩnh ở "/", cùng địa chỉ
   với API nên không cần CORS.
 """
 import json
@@ -30,7 +30,7 @@ def _default_web_dir():
     return ui if os.path.isfile(os.path.join(ui, "index.html")) else os.path.join(ROOT, "web")
 
 
-_env_web = (os.environ.get("SHP_WEB_DIR") or "").strip()
+_env_web = (os.environ.get("LEXTRACE_WEB_DIR") or "").strip()
 WEB_DIR = (_env_web if os.path.isabs(_env_web) else os.path.join(ROOT, _env_web)) if _env_web else _default_web_dir()
 MAX_STATIC = 10 * 1024 * 1024
 MAX_BODY = 28 * 1024 * 1024   # zip 20 MB sau base64 (×4/3) ≈ 26,7 MB + phần JSON còn lại
@@ -39,7 +39,7 @@ _SESSION = re.compile(r"^/api/sessions/([0-9a-f]{32})(/(analyze|business|confirm
 
 
 def allowed_origin(origin):
-    extra = [o.strip() for o in (os.environ.get("SHP_CORS_ORIGIN") or "").split(",") if o.strip()]
+    extra = [o.strip() for o in (os.environ.get("LEXTRACE_CORS_ORIGIN") or "").split(",") if o.strip()]
     return bool(origin) and (bool(_LOCAL_ORIGIN.match(origin)) or origin in extra)
 
 
@@ -180,8 +180,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(host=None, port=None):
-    host = host or os.environ.get("SHP_HOST") or "127.0.0.1"
-    port = int(port if port is not None else (os.environ.get("SHP_PORT") or 8000))
+    host = host or os.environ.get("LEXTRACE_HOST") or "127.0.0.1"
+    port = int(port if port is not None else (os.environ.get("LEXTRACE_PORT") or 8000))
     return HTTPServer((host, port), Handler)
 
 

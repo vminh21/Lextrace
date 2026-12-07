@@ -11,7 +11,7 @@ Hình dạng (README.md §3): WORKFLOW CỐ ĐỊNH, không phải agent — th�
   5. apply_rules               — code: C1, C2, C3 + mã căn cứ lấy từ data/legal (AI không sinh mã điều luật)
   6. draft_dpia + report       — bản nháp hồ sơ (chờ người duyệt) + kết luận
 
-Chế độ (biến môi trường SHP_MODE, đọc lúc chạy): rule · hybrid (mặc định) · llm (ablation B: một lần gọi model, không qua rules).
+Chế độ (biến môi trường LEXTRACE_MODE, đọc lúc chạy): rule · hybrid (mặc định) · llm (ablation B: một lần gọi model, không qua rules).
 """
 import json
 import os
@@ -33,7 +33,7 @@ OUT_OF_SCOPE = re.compile(r"(chứng nhận|giấy chứng|cấp giấy|cam kế
 
 
 def _mode():
-    m = (os.environ.get("SHP_MODE") or "hybrid").strip().lower()
+    m = (os.environ.get("LEXTRACE_MODE") or "hybrid").strip().lower()
     return m if m in MODES else "hybrid"
 
 
@@ -151,15 +151,15 @@ def _llm_context():
 
 def _llm_codes_closed():
     """Mục 9 (Khoa): hai bản B để so công bằng với hybrid.
-    SHP_LLM_CODES=closed → cho model bảng mã citations.json, chỉ được chọn trong đó; mặc định (trống) → B nguyên bản."""
-    return (os.environ.get("SHP_LLM_CODES") or "").strip().lower() == "closed"
+    LEXTRACE_LLM_CODES=closed → cho model bảng mã citations.json, chỉ được chọn trong đó; mặc định (trống) → B nguyên bản."""
+    return (os.environ.get("LEXTRACE_LLM_CODES") or "").strip().lower() == "closed"
 
 
 def _llm_model():
     """B dùng model mạnh nhất đang có: model kiểm chứng nếu có (vd gpt-6.1-terra), không thì model mặc định.
-    Đổi bằng SHP_LLM_MODEL."""
+    Đổi bằng LEXTRACE_LLM_MODEL."""
     import ai
-    return (os.environ.get("SHP_LLM_MODEL") or "").strip() or ai.verify_model() or None
+    return (os.environ.get("LEXTRACE_LLM_MODEL") or "").strip() or ai.verify_model() or None
 
 
 def _code_menu():
@@ -174,7 +174,7 @@ def _as_list(v):
 
 
 def _llm_only(ctx):
-    """Chế độ llm = cấu hình B của ablation, CHỈ chạy khi SHP_MODE=llm (mặc định là hybrid).
+    """Chế độ llm = cấu hình B của ablation, CHỈ chạy khi LEXTRACE_MODE=llm (mặc định là hybrid).
     Model tự kết luận và tự nêu mã điều luật; mã được GIỮ NGUYÊN để đo tỉ lệ bịa mã,
     mã không có trong citations.json được liệt kê riêng ở "ma_ngoai_bang_luat"."""
     from classify import parse_json_reply

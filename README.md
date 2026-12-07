@@ -43,7 +43,7 @@ git clone https://github.com/vminh21/Lextrace.git
 cd Lextrace
 
 # Bản dòng lệnh, chế độ rule: không gọi model, không cần API key
-SHP_MODE=rule python3 run.py
+LEXTRACE_MODE=rule python3 run.py
 ```
 
 Ở dấu nhắc, gõ:
@@ -64,7 +64,7 @@ python3 run.py
 Muốn dùng giao diện web:
 
 ```bash
-SHP_UI=web python3 run.py          # mở http://127.0.0.1:8000
+LEXTRACE_UI=web python3 run.py          # mở http://127.0.0.1:8000
 ```
 
 Chạy test:
@@ -226,7 +226,7 @@ Code viết tay, không gọi model. Mọi mã căn cứ đi qua `legal.cite()`,
 
 ## 4. Ba chế độ chạy
 
-Đặt bằng biến môi trường `SHP_MODE`.
+Đặt bằng biến môi trường `LEXTRACE_MODE`.
 
 | Chế độ | Phân loại cột | Kiểm chứng sink | Kết luận | Gửi gì ra ngoài |
 |---|---|---|---|---|
@@ -234,7 +234,7 @@ Code viết tay, không gọi model. Mọi mã căn cứ đi qua `legal.cite()`,
 | `hybrid` (mặc định) | model nhỏ | model lớn | rule engine | tên cột, đoạn code đã lọc secret |
 | `llm` | — | — | model tự kết luận và tự nêu mã điều luật | toàn bộ case đã lọc secret |
 
-`llm` là cấu hình B của ablation, chỉ để đo xem một LLM đọc luật thô có trích sai mã không. Kết quả của chế độ này không đưa cho người dùng. Mã nào model nêu mà không có trong `citations.json` được giữ nguyên và liệt kê riêng ở `ma_ngoai_bang_luat`. `SHP_LLM_CODES=closed` cho model xem trước danh sách mã hợp lệ để so công bằng hơn với `hybrid`.
+`llm` là cấu hình B của ablation, chỉ để đo xem một LLM đọc luật thô có trích sai mã không. Kết quả của chế độ này không đưa cho người dùng. Mã nào model nêu mà không có trong `citations.json` được giữ nguyên và liệt kê riêng ở `ma_ngoai_bang_luat`. `LEXTRACE_LLM_CODES=closed` cho model xem trước danh sách mã hợp lệ để so công bằng hơn với `hybrid`.
 
 ---
 
@@ -432,10 +432,10 @@ Sinh phiên theo persona, chạy thật qua `answer()`, tính chi phí mỗi phi
 ## 9. Web UI và API
 
 ```bash
-SHP_UI=web python3 run.py       # hoặc: python3 codebase/server.py
+LEXTRACE_UI=web python3 run.py       # hoặc: python3 codebase/server.py
 ```
 
-Server viết bằng `http.server` của thư viện chuẩn, chỉ lắng nghe `127.0.0.1:8000`. Giao diện chính ở `docs/design/ui/` (React chạy thẳng trong trình duyệt, thư viện vendor kèm sha256). Bản dự phòng một file ở `web/`, bật bằng `SHP_WEB_DIR=web`.
+Server viết bằng `http.server` của thư viện chuẩn, chỉ lắng nghe `127.0.0.1:8000`. Giao diện chính ở `docs/design/ui/` (React chạy thẳng trong trình duyệt, thư viện vendor kèm sha256). Bản dự phòng một file ở `web/`, bật bằng `LEXTRACE_WEB_DIR=web`.
 
 Luồng trên web tách việc quét và việc gọi AI ra hai bước, để người dùng thấy chính xác cái gì sẽ rời máy trước khi bấm gửi:
 
@@ -469,16 +469,16 @@ Phiên lưu trong bộ nhớ, hết hạn sau 60 phút, tối đa 100 phiên. CO
 | `MODEL_NAME_VERIFY` | model mạnh hơn cho bước kiểm chứng đường đi. Trống thì dùng `MODEL_NAME` |
 | `API_KEY` | key của nhà cung cấp |
 | `MODEL_MAX_TOKENS`, `MODEL_TEMPERATURE` | tuỳ chọn |
-| `SHP_MODE` | `rule` · `hybrid` (mặc định) · `llm` |
-| `SHP_LLM_CODES` | `closed`: cho chế độ `llm` xem danh sách mã hợp lệ |
-| `SHP_LLM_MODEL` | model riêng cho chế độ `llm` |
-| `SHP_UI` | `web` để `run.py` bật server thay vì bản dòng lệnh |
-| `SHP_HOST`, `SHP_PORT` | địa chỉ server, mặc định `127.0.0.1:8000` |
-| `SHP_WEB_DIR` | thư mục giao diện |
-| `SHP_CORS_ORIGIN` | thêm một origin được phép gọi API |
-| `SHP_DEMO_DIR` | thư mục repo demo |
+| `LEXTRACE_MODE` | `rule` · `hybrid` (mặc định) · `llm` |
+| `LEXTRACE_LLM_CODES` | `closed`: cho chế độ `llm` xem danh sách mã hợp lệ |
+| `LEXTRACE_LLM_MODEL` | model riêng cho chế độ `llm` |
+| `LEXTRACE_UI` | `web` để `run.py` bật server thay vì bản dòng lệnh |
+| `LEXTRACE_HOST`, `LEXTRACE_PORT` | địa chỉ server, mặc định `127.0.0.1:8000` |
+| `LEXTRACE_WEB_DIR` | thư mục giao diện |
+| `LEXTRACE_CORS_ORIGIN` | thêm một origin được phép gọi API |
+| `LEXTRACE_DEMO_DIR` | thư mục repo demo |
 
-`ai.py` gọi API bằng `urllib`, thử lại tối đa 3 lần (chờ 2 rồi 4 giây) khi gặp 408, 409, 429 hoặc 5xx, và che API key trong mọi thông báo lỗi. Tên biến bắt đầu bằng `SHP_` là di sản từ tên cũ "Ship Hợp Pháp" (xem mục 13).
+`ai.py` gọi API bằng `urllib`, thử lại tối đa 3 lần (chờ 2 rồi 4 giây) khi gặp 408, 409, 429 hoặc 5xx, và che API key trong mọi thông báo lỗi.
 
 ---
 
@@ -538,6 +538,6 @@ Những gì còn yếu, nói thẳng:
 
 ## 13. Nguồn gốc
 
-LexTrace được tách ra từ repo hackathon của nhóm MKTT (AI20K, VinUni): [ddkhoa2605/K5-Day15-L3B-MKTT](https://github.com/ddkhoa2605/K5-Day15-L3B-MKTT). Ở đó dự án mang tên "Ship Hợp Pháp", nên trong code vẫn còn tiền tố `SHP_`, User-Agent `ship-hop-phap-crawler` và một số chú thích nhắc tới `spec.md`, task của từng thành viên. Repo này chỉ giữ phần sản phẩm: code, dữ liệu luật, case có nhãn, bộ đánh giá và test. Phần bằng chứng phỏng vấn, khảo sát, kết quả từng lượt chạy, trace, slide và reflection vẫn nằm ở repo gốc, cùng toàn bộ lịch sử commit.
+LexTrace được tách ra từ repo hackathon của nhóm MKTT (AI20K, VinUni): [ddkhoa2605/K5-Day15-L3B-MKTT](https://github.com/ddkhoa2605/K5-Day15-L3B-MKTT). Ở đó dự án mang tên "Ship Hợp Pháp", nên trong code vẫn còn User-Agent `ship-hop-phap-crawler` và một số chú thích nhắc tới task của từng thành viên. Biến môi trường đã đổi từ `SHP_*` sang `LEXTRACE_*`; tên cũ không còn được đọc. Repo này chỉ giữ phần sản phẩm: code, dữ liệu luật, case có nhãn, bộ đánh giá và test. Phần bằng chứng phỏng vấn, khảo sát, kết quả từng lượt chạy, trace, slide và reflection vẫn nằm ở repo gốc, cùng toàn bộ lịch sử commit.
 
 Văn bản luật trong `data/legal/raw/` là văn bản công khai, lấy từ các nguồn ghi ở `SOURCES.md`. Case trong `corpus_cases.jsonl` dựng từ code repo công khai, đã ẩn danh, chỉ giữ mã `repo-NN`.

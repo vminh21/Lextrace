@@ -1,5 +1,5 @@
 // Gọi backend của Minh (codebase/server.py, hợp đồng docs/api.md).
-// Mặc định cùng địa chỉ với trang (chạy: SHP_UI=web SHP_WEB_DIR=docs/design/ui python run.py).
+// Mặc định cùng địa chỉ với trang (chạy: LEXTRACE_UI=web LEXTRACE_WEB_DIR=docs/design/ui python run.py).
 // FE chạy ở cổng khác (vd python -m http.server 8001): mở trang với ?api=http://127.0.0.1:8000
 (function () {
   const q = new URLSearchParams(location.search).get("api");

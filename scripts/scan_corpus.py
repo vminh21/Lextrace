@@ -5,7 +5,7 @@ Chạy:  python scripts/scan_corpus.py
 
 Mỗi repo trong data/corpus/index.json:
   1. scanner.case_from_repo / find_sinks / find_consent (M2 của Minh) — phân tích tĩnh.
-  2. agent.answer("repo:<đường dẫn>") ở chế độ SHP_MODE=rule, MODEL_PROVIDER=fake → không gọi model, không tốn token.
+  2. agent.answer("repo:<đường dẫn>") ở chế độ LEXTRACE_MODE=rule, MODEL_PROVIDER=fake → không gọi model, không tốn token.
   3. Đọc khối ```json cuối của output → trạng thái C1/C2/C3 + nhóm dữ liệu nhạy cảm.
 
 Output (KHÔNG commit, nằm trong data/corpus/):
@@ -54,7 +54,7 @@ def main() -> int:
     ap.add_argument("--codebase", default=str(ROOT / "codebase"))
     args = ap.parse_args()
 
-    os.environ["SHP_MODE"] = "rule"
+    os.environ["LEXTRACE_MODE"] = "rule"
     os.environ["MODEL_PROVIDER"] = "fake"
     sys.path.insert(0, str(Path(args.codebase).resolve()))
     import agent  # noqa: E402  (codebase của Minh)

@@ -342,8 +342,8 @@ async function boot() {
   } catch (_) {
     $("#dot").className = "off"; $("#connText").textContent = "Không kết nối được máy chủ";
     err("#err1", new Error(location.protocol === "file:"
-      ? "Trang đang mở thẳng từ file nên không gọi được API. Chạy: SHP_UI=web python3 run.py rồi mở http://127.0.0.1:8000"
-      : "Không gọi được " + location.origin + "/api/health. Máy chủ đã chạy chưa? Lệnh: SHP_UI=web python3 run.py"));
+      ? "Trang đang mở thẳng từ file nên không gọi được API. Chạy: LEXTRACE_UI=web python3 run.py rồi mở http://127.0.0.1:8000"
+      : "Không gọi được " + location.origin + "/api/health. Máy chủ đã chạy chưa? Lệnh: LEXTRACE_UI=web python3 run.py"));
   }
   try {
     const o = await api("GET", "/api/options");

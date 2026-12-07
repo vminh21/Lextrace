@@ -138,7 +138,7 @@ Mỗi nhóm có `trang_thai`, `can_cu` (mã điều luật), `bang_chung` (file,
 
 ```mermaid
 flowchart LR
-    IN["Đầu vào<br/>repo:&lt;path&gt; hoặc Case JSON"]
+    IN["Đầu vào<br/>repo:đường_dẫn hoặc Case JSON"]
     GUARD{"Hợp lệ và<br/>trong phạm vi?"}
     REFUSE["Từ chối<br/>tu_choi: true + hướng dẫn"]
 
@@ -416,6 +416,10 @@ python3 eval/ablation.py --tap holdout            # holdout, chỉ được ch�
 
 Holdout và bộ mù chỉ được chạy đúng một lần. Script ghi file khoá (`eval/holdout.lock`, `eval/blind.lock`) trước khi chạy, kiểm cả lịch sử git để chắc khoá chưa từng được commit, và gọi thử cả hai model trước khi ghi khoá. Bộ mù còn phải khớp sha256 trong `eval/blind.manifest`. File dữ liệu bộ mù (`data/blind/`) không nằm trong repo này.
 
+Lưu ý khi chạy trong repo này: holdout 10 câu đã được dùng một lần ở repo gốc (kết quả ở mục 12), nhưng file khoá và lịch sử git không đi theo. Script sẽ cho chạy lại, và kết quả lần đó không còn là số đo độc lập.
+
+Chạy thử với `--limit` sinh file `eval/ablation-*-thu.*`, đã có trong `.gitignore`.
+
 ### Mô phỏng chi phí — `cost/simulate.py`
 
 ```bash
@@ -423,7 +427,7 @@ python3 run.py simulate --try       # 10 phiên
 python3 run.py simulate             # theo persona trong cost/personas.yaml
 ```
 
-Sinh phiên theo persona, chạy thật qua `answer()`, tính chi phí mỗi phiên, mỗi task thành công và mỗi tháng từ token đo được.
+Sinh phiên theo persona, chạy thật qua `answer()`, tính chi phí mỗi phiên, mỗi task thành công và mỗi tháng từ token đo được. Cần model thật: với model giả, token bằng 0 nên lượt chạy chỉ ghi ra `cost/simulate-mock.csv` và không được tính. Tỉ lệ thành công lấy từ lượt `eval/run-N.csv` mới nhất đã chấm (hoặc chỉ định bằng `--rate-from`), nên cần chạy `eval` và `grade` trước.
 
 ---
 

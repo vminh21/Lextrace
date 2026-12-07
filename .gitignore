@@ -45,3 +45,6 @@ data/corpus/
 
 # Khảo sát: bản xuất gốc có email người trả lời, không commit (bản ẩn danh: evidence/survey/results.csv)
 evidence/survey/result.csv
+
+# Ablation chạy thử (--limit), không phải số báo cáo
+eval/ablation-*-thu.*
